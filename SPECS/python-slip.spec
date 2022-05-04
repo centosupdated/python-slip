@@ -1,6 +1,6 @@
 Name:       python-slip
 Version:    0.6.4
-Release:    11%{?dist}
+Release:    13%{?dist}
 Summary:    Convenience, extension and workaround code for Python
 
 Group:      System Environment/Libraries
@@ -8,6 +8,12 @@ License:    GPLv2+
 URL:        https://github.com/nphilipp/python-slip
 Source0:    https://github.com/nphilipp/python-slip/releases/download/python-slip-%{version}/python-slip-%{version}.tar.bz2
 BuildArch:  noarch
+
+# Make firewalld to not log errors when running commands as root,
+# when polkitd is not present
+# Fixed upstream: https://github.com/nphilipp/python-slip/commit/39787d6773f628119876dd88bb0106e77a65201e
+# Resolves: https://bugzilla.redhat.com/show_bug.cgi?id=2076606
+Patch0:     fix-firewalld-logging.patch
 
 BuildRequires:  python3
 BuildRequires:  python3-devel
@@ -60,6 +66,7 @@ functions and decorators for integrating a dbus service with PolicyKit.
 
 %prep
 %setup -q
+%patch0 -p1
 
 find . -name '*.py' -o -name '*.py.in' | xargs sed -i '1s|^#!/usr/bin/python|#!%{__python3}|'
 
@@ -88,6 +95,14 @@ make install PYTHON=%{__python3} DESTDIR=%buildroot
 %{python3_sitelib}/slip.dbus-%{version}-py%{python3_version}.egg-info
 
 %changelog
+* Tue May 03 2022 Charalampos Stratakis <cstratak@redhat.com> - 0.6.4-13
+- Release bump
+
+* Tue Apr 26 2022 Charalampos Stratakis <cstratak@redhat.com> - 0.6.4-12
+- Make firewalld to not log errors when running commands as root
+  in the absence of polkitd.
+Resolves: rhbz#2076606
+
 * Tue Jun 05 2018 Petr Viktorin <pviktori@redhat.com> - 0.6.4-11
 - Remove the Python 2 subpackages
   https://bugzilla.redhat.com/show_bug.cgi?id=1566681
